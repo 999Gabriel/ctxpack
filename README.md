@@ -1,13 +1,27 @@
-# ctxpack
+# ctxpack 📦
+
+[![PyPI version](https://badge.fury.io/py/ctxpack.svg)](https://pypi.org/project/ctxpack/)
+![License](https://img.shields.io/pypi/l/ctxpack)
+![Python Version](https://img.shields.io/pypi/pyversions/ctxpack)
 
 **Automatically gather project context and generate Markdown prompt packages for LLMs.**
 
 Stop manually copy-pasting files into ChatGPT. `ctxpack` intelligently selects the most relevant files from your project and packages them into a single Markdown document ready for any LLM.
 
+- 🔗 **View on PyPI:** [https://pypi.org/project/ctxpack/](https://pypi.org/project/ctxpack/)
+- 📦 **Zero-Config MVP:** Works out of the box with sensible defaults.
+- 🧠 **Smart Selection:** Uses import graph analysis to find relevant code dependencies.
+
 ## Installation
 
 ```bash
 pip install ctxpack
+```
+
+Or with `pipx` (recommended for CLI usage):
+
+```bash
+pipx install ctxpack
 ```
 
 ## Quick Start
@@ -17,8 +31,8 @@ pip install ctxpack
 cd my-project
 ctxpack init
 
-# Generate a context package
-ctxpack pack
+# Generate a context package (autocopies to clipboard if you pipe it)
+ctxpack pack | pbcopy
 
 # Generate with smart mode (import/reference analysis)
 ctxpack pack --mode smart
@@ -26,6 +40,15 @@ ctxpack pack --mode smart
 # Watch for changes and auto-regenerate
 ctxpack watch --out context.md
 ```
+
+## How It Works
+
+1.  **Scans** your project, respecting `.gitignore` and `.ctxpackignore`.
+2.  **Ranks** files based on:
+    *   **Recency:** Recently edited files score higher.
+    *   **Size:** Smaller configuration-like files score higher.
+    *   **References (Smart Mode):** Files that are heavily imported or imported by your active files get a boost.
+3.  **Packages** the top N files into a single Markdown artifact.
 
 ## Commands
 
@@ -71,7 +94,7 @@ After running `ctxpack init`, you can customize `.ctxpack/config.toml`:
 [pack]
 max_files = 20
 max_bytes = 100000
-extensions = [".py", ".ts", ".js", ".md"]
+extensions = [".py", ".ts", ".js", ".md", ".rs", ".go"]
 exclude_tests = true
 mode = "simple"
 
@@ -80,10 +103,11 @@ recency_weight = 0.7
 size_weight = 0.3
 ```
 
-## Selection Modes
+## Contributing
 
-- **Simple mode** (default): Ranks files by recency and size
-- **Smart mode**: Adds import/reference graph analysis to boost frequently-used files
+1.  Clone the repository.
+2.  Install dependencies: `pip install -e ".[dev]"`
+3.  Run tests: `pytest`
 
 ## License
 
